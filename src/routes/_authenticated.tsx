@@ -190,7 +190,11 @@ function AuthedLayout() {
     setMoreOpen(false);
   }, [loc.pathname]);
 
-  const go = (search: Record<string, string>) => {
+  const go = (search: {
+    capture?: "camera" | "manual";
+    jobId?: string;
+    expenseId?: string;
+  }) => {
     setAddOpen(false);
     navigate({ to: "/expenses/new", search });
   };
