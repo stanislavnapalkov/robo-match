@@ -65,6 +65,54 @@ export type Database = {
         }
         Relationships: []
       }
+      bookings: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          notes: string | null
+          owner_name: string
+          phone: string
+          preferred_date: string
+          preferred_time: string
+          robot_model: string
+          service: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          notes?: string | null
+          owner_name: string
+          phone: string
+          preferred_date: string
+          preferred_time: string
+          robot_model: string
+          service: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          notes?: string | null
+          owner_name?: string
+          phone?: string
+          preferred_date?: string
+          preferred_time?: string
+          robot_model?: string
+          service?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -259,6 +307,117 @@ export type Database = {
           },
         ]
       }
+      gift_card_orders: {
+        Row: {
+          amount_usd: number
+          buyer_email: string
+          buyer_name: string
+          code: string
+          created_at: string
+          id: string
+          message: string | null
+          paid_at: string | null
+          recipient_email: string | null
+          recipient_name: string | null
+          sent_at: string | null
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          amount_usd: number
+          buyer_email: string
+          buyer_name: string
+          code?: string
+          created_at?: string
+          id?: string
+          message?: string | null
+          paid_at?: string | null
+          recipient_email?: string | null
+          recipient_name?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          amount_usd?: number
+          buyer_email?: string
+          buyer_name?: string
+          code?: string
+          created_at?: string
+          id?: string
+          message?: string | null
+          paid_at?: string | null
+          recipient_email?: string | null
+          recipient_name?: string | null
+          sent_at?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      match_submissions: {
+        Row: {
+          budget: string
+          confirmed_at: string | null
+          created_at: string
+          data_checked_on: string | null
+          email: string | null
+          floor_surface: string
+          floors: string
+          id: string
+          robot_name: string | null
+          robot_picked: string | null
+          robot_price_usd: number | null
+          robot_status: string | null
+          signed_up_at: string | null
+          toy_types: string
+          unsubscribed_at: string | null
+          user_id: string | null
+          verdict: string
+        }
+        Insert: {
+          budget: string
+          confirmed_at?: string | null
+          created_at?: string
+          data_checked_on?: string | null
+          email?: string | null
+          floor_surface: string
+          floors: string
+          id?: string
+          robot_name?: string | null
+          robot_picked?: string | null
+          robot_price_usd?: number | null
+          robot_status?: string | null
+          signed_up_at?: string | null
+          toy_types: string
+          unsubscribed_at?: string | null
+          user_id?: string | null
+          verdict: string
+        }
+        Update: {
+          budget?: string
+          confirmed_at?: string | null
+          created_at?: string
+          data_checked_on?: string | null
+          email?: string | null
+          floor_surface?: string
+          floors?: string
+          id?: string
+          robot_name?: string | null
+          robot_picked?: string | null
+          robot_price_usd?: number | null
+          robot_status?: string | null
+          signed_up_at?: string | null
+          toy_types?: string
+          unsubscribed_at?: string | null
+          user_id?: string | null
+          verdict?: string
+        }
+        Relationships: []
+      }
       policies: {
         Row: {
           active: boolean
@@ -350,6 +509,7 @@ export type Database = {
           department: string | null
           full_name: string | null
           id: string
+          last_seen_at: string | null
           manager_id: string | null
           phone: string | null
           phone_country: string | null
@@ -361,6 +521,7 @@ export type Database = {
           department?: string | null
           full_name?: string | null
           id: string
+          last_seen_at?: string | null
           manager_id?: string | null
           phone?: string | null
           phone_country?: string | null
@@ -372,6 +533,7 @@ export type Database = {
           department?: string | null
           full_name?: string | null
           id?: string
+          last_seen_at?: string | null
           manager_id?: string | null
           phone?: string | null
           phone_country?: string | null
@@ -386,6 +548,48 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      programming_requests: {
+        Row: {
+          created_at: string
+          details: string
+          email: string
+          experience: string
+          goal: string
+          id: string
+          name: string
+          robot_model: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          details: string
+          email: string
+          experience: string
+          goal: string
+          id?: string
+          name: string
+          robot_model: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          details?: string
+          email?: string
+          experience?: string
+          goal?: string
+          id?: string
+          name?: string
+          robot_model?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: []
       }
       receipt_jobs: {
         Row: {
@@ -505,6 +709,19 @@ export type Database = {
         Returns: boolean
       }
       manages: { Args: { _target: string }; Returns: boolean }
+      public_match_answers: {
+        Args: never
+        Returns: {
+          budget: string
+          created_at: string
+          floor_surface: string
+          floors: string
+          id: string
+          robot_name: string
+          toy_types: string
+          verdict: string
+        }[]
+      }
       record_audit: {
         Args: {
           _action: string
