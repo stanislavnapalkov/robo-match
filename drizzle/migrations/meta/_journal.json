@@ -8,6 +8,13 @@
       "when": 1794786639853,
       "tag": "0000_chore_match_core",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794786664970,
+      "tag": "0001_avatars_private_read",
+      "breakpoints": true
     }
   ]
 }
