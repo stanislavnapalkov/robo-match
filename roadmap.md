@@ -2,7 +2,7 @@
 
 ## Now
 
-- [ ] Enable Stripe for this project: run the provider eligibility check, confirm with the user, then enable.
+- [ ] Enable Stripe for this project: built-in Stripe needs a paid plan (Pro or higher) — blocked on the user choosing to upgrade or connect their own Stripe account.
 
 ## Open
 
