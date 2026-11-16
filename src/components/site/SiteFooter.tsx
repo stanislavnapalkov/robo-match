@@ -14,14 +14,14 @@ export function SiteFooter() {
             Honest answers about home robots and your kids' toys. No affiliate links, no paid listings. Buy only with real-home proof.
           </p>
         </div>
-        <nav className="grid gap-2 text-sm [&>a]:flex [&>a]:min-h-11 [&>a]:items-center" aria-label="Footer">
+        <nav className="grid content-start gap-2 text-sm [&>a]:flex [&>a]:min-h-11 [&>a]:items-center" aria-label="Footer">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Explore</span>
           <Link to="/" hash="match" className="hover:text-primary">Get my answer</Link>
           <Link to="/robots" className="hover:text-primary">Robot list</Link>
           <Link to="/answers" className="hover:text-primary">Answers</Link>
           <Link to="/book-visit" className="hover:text-primary">Book a visit</Link>
         </nav>
-        <nav className="grid gap-2 text-sm [&>a]:flex [&>a]:min-h-11 [&>a]:items-center" aria-label="Account">
+        <nav className="grid content-start gap-2 text-sm [&>a]:flex [&>a]:min-h-11 [&>a]:items-center" aria-label="Account">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Account</span>
           <Link to="/login" className="hover:text-primary">Sign in</Link>
           <Link to="/signup" className="hover:text-primary">Sign up</Link>
