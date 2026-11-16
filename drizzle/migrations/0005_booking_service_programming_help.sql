@@ -1,0 +1,2 @@
+ALTER TABLE public.bookings DROP CONSTRAINT IF EXISTS bookings_service_check;
+ALTER TABLE public.bookings ADD CONSTRAINT bookings_service_check CHECK (service IN ('home_demo','setup','toy_training','maintenance','repair','programming_help'));
