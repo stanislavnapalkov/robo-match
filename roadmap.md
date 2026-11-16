@@ -1,9 +1,7 @@
 # Roadmap — Chore Match
 
-## Now
-- [ ] 5 small fixes from the uploaded brief: Nori A3 status, lime only on the main action, 44px tap targets, visit price/area copy + 12-hour time slots, remove footer "Admin login" + full-width hero button on phones.
-
 ## Done
+- [x] 5 small fixes from the uploaded brief: Nori A3 status, lime only on the main action, 44px tap targets, visit price/area copy + 12-hour time slots, remove footer "Admin login" + full-width hero button on phones.
 - [x] Verify email links use the configured published Site URL instead of the signup preview origin.
 - [x] Replaced Expense It with Chore Match (landing, Buy/Wait/Avoid tool, robot list)
 - [x] Database: answers, bookings, programming help, gift card orders, profiles, admin role, privacy rules
