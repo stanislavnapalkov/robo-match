@@ -47,7 +47,7 @@ export function BookingProvider({ children }: { children: ReactNode }) {
   );
 }
 
-function BookingForm({ onDone }: { onDone: () => void }) {
+export function BookingForm({ onDone, inline = false }: { onDone: () => void; inline?: boolean }) {
   const { user } = useAuth();
   const [f, setF] = useState<FormState>({ ...empty, email: user?.email ?? "" });
   const [errors, setErrors] = useState<Partial<Record<keyof FormState, string>>>({});
@@ -104,12 +104,14 @@ function BookingForm({ onDone }: { onDone: () => void }) {
 
   return (
     <form onSubmit={submit} noValidate className="space-y-4">
-      <DialogHeader>
-        <DialogTitle className="flex items-center gap-2 text-xl font-semibold">
-          <CalendarCheck className="size-5 text-primary" /> Book a visit
-        </DialogTitle>
-        <DialogDescription>We'll come to your home to show, set up or service a robot. You'll stay on this page.</DialogDescription>
-      </DialogHeader>
+      {!inline && (
+        <DialogHeader>
+          <DialogTitle className="flex items-center gap-2 text-xl font-semibold">
+            <CalendarCheck className="size-5 text-primary" /> Book a visit
+          </DialogTitle>
+          <DialogDescription>We'll come to your home to show, set up or service a robot. You'll stay on this page.</DialogDescription>
+        </DialogHeader>
+      )}
 
       <Field label="Robot model" error={errors.robot_model}>
         <Select value={f.robot_model} onValueChange={set("robot_model")}>

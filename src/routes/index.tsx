@@ -152,8 +152,8 @@ function Home() {
               <p className="mt-3 max-w-xl text-muted-foreground">Tell us what you want it to do — pick up blocks after bedtime, tidy the playroom — and we'll help with the programming, in plain language.</p>
             </div>
             <div className="flex flex-wrap gap-3 md:justify-end">
-              <Link to="/programming-help" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">Get programming help <ArrowRight className="size-4" /></Link>
-              <button onClick={booking.open} className="inline-flex min-h-12 items-center rounded-full border border-border px-6 text-sm font-semibold">Book a visit</button>
+              <Link to="/book-visit" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">Book a visit <ArrowRight className="size-4" /></Link>
+              
             </div>
           </div>
         </div>

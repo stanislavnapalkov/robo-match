@@ -41,7 +41,7 @@ export function SiteHeader() {
       <Link to="/" hash="match" className={linkCls} onClick={() => setOpen(false)}>The tool</Link>
       <Link to="/robots" className={linkCls} activeProps={{ className: activeCls }} onClick={() => setOpen(false)}>Robots</Link>
       <Link to="/answers" className={linkCls} activeProps={{ className: activeCls }} onClick={() => setOpen(false)}>Answers</Link>
-      <Link to="/programming-help" className={linkCls} activeProps={{ className: activeCls }} onClick={() => setOpen(false)}>Programming help</Link>
+      <Link to="/book-visit" className={linkCls} activeProps={{ className: activeCls }} onClick={() => setOpen(false)}>Book a visit</Link>
       <Link to="/" hash="gift-cards" className={linkCls} onClick={() => setOpen(false)}>Gift cards</Link>
     </>
   );
