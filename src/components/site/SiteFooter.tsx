@@ -19,7 +19,7 @@ export function SiteFooter() {
           <Link to="/" hash="match" className="hover:text-primary">Get my answer</Link>
           <Link to="/robots" className="hover:text-primary">Robot list</Link>
           <Link to="/answers" className="hover:text-primary">Answers</Link>
-          <Link to="/programming-help" className="hover:text-primary">Programming help</Link>
+          <Link to="/book-visit" className="hover:text-primary">Book a visit</Link>
         </nav>
         <nav className="grid gap-2 text-sm" aria-label="Account">
           <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Account</span>

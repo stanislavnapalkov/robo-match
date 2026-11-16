@@ -12,9 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as AnswersRouteImport } from './routes/answers'
+import { Route as BookVisitRouteImport } from './routes/book-visit'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as ProgrammingHelpRouteImport } from './routes/programming-help'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as RobotsRouteImport } from './routes/robots'
 import { Route as SignupRouteImport } from './routes/signup'
@@ -35,6 +35,11 @@ const AnswersRoute = AnswersRouteImport.update({
   path: '/answers',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BookVisitRoute = BookVisitRouteImport.update({
+  id: '/book-visit',
+  path: '/book-visit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
@@ -43,11 +48,6 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ProgrammingHelpRoute = ProgrammingHelpRouteImport.update({
-  id: '/programming-help',
-  path: '/programming-help',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
@@ -79,9 +79,9 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/answers': typeof AnswersRoute
+  '/book-visit': typeof BookVisitRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
-  '/programming-help': typeof ProgrammingHelpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots': typeof RobotsRoute
   '/signup': typeof SignupRoute
@@ -91,9 +91,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/answers': typeof AnswersRoute
+  '/book-visit': typeof BookVisitRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
-  '/programming-help': typeof ProgrammingHelpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots': typeof RobotsRoute
   '/signup': typeof SignupRoute
@@ -105,9 +105,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/answers': typeof AnswersRoute
+  '/book-visit': typeof BookVisitRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
-  '/programming-help': typeof ProgrammingHelpRoute
   '/reset-password': typeof ResetPasswordRoute
   '/robots': typeof RobotsRoute
   '/signup': typeof SignupRoute
@@ -119,9 +119,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/answers'
+    | '/book-visit'
     | '/forgot-password'
     | '/login'
-    | '/programming-help'
     | '/reset-password'
     | '/robots'
     | '/signup'
@@ -131,9 +131,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/answers'
+    | '/book-visit'
     | '/forgot-password'
     | '/login'
-    | '/programming-help'
     | '/reset-password'
     | '/robots'
     | '/signup'
@@ -144,9 +144,9 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/answers'
+    | '/book-visit'
     | '/forgot-password'
     | '/login'
-    | '/programming-help'
     | '/reset-password'
     | '/robots'
     | '/signup'
@@ -158,9 +158,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   AnswersRoute: typeof AnswersRoute
+  BookVisitRoute: typeof BookVisitRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
-  ProgrammingHelpRoute: typeof ProgrammingHelpRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   RobotsRoute: typeof RobotsRoute
   SignupRoute: typeof SignupRoute
@@ -189,6 +189,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AnswersRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/book-visit': {
+      id: '/book-visit'
+      path: '/book-visit'
+      fullPath: '/book-visit'
+      preLoaderRoute: typeof BookVisitRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/forgot-password': {
       id: '/forgot-password'
       path: '/forgot-password'
@@ -201,13 +208,6 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/programming-help': {
-      id: '/programming-help'
-      path: '/programming-help'
-      fullPath: '/programming-help'
-      preLoaderRoute: typeof ProgrammingHelpRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -266,9 +266,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   AnswersRoute: AnswersRoute,
+  BookVisitRoute: BookVisitRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
-  ProgrammingHelpRoute: ProgrammingHelpRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   RobotsRoute: RobotsRoute,
   SignupRoute: SignupRoute,
