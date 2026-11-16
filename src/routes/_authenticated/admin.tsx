@@ -92,13 +92,21 @@ function Dashboard() {
   );
 }
 
-function useStatusUpdate(table: "bookings" | "programming_requests" | "gift_card_orders") {
+type StatusTable = "bookings" | "programming_requests" | "gift_card_orders";
+type Patch = { status: string; paid_at?: string; sent_at?: string };
+function runUpdate(table: StatusTable, id: string, patch: Patch) {
+  if (table === "bookings") return supabase.from("bookings").update({ status: patch.status }).eq("id", id);
+  if (table === "programming_requests") return supabase.from("programming_requests").update({ status: patch.status }).eq("id", id);
+  return supabase.from("gift_card_orders").update(patch).eq("id", id);
+}
+
+function useStatusUpdate(table: StatusTable) {
   const qc = useQueryClient();
-  return async (id: string, patch: Record<string, string | null>) => {
+  return async (id: string, patch: Patch) => {
     const key = ["admin", table];
     const prev = qc.getQueryData<Array<{ id: string }>>(key);
     qc.setQueryData<Array<{ id: string }>>(key, (old) => old?.map((r) => (r.id === id ? { ...r, ...patch } : r)));
-    const { error } = await supabase.from(table).update(patch).eq("id", id);
+    const { error } = await runUpdate(table, id, patch);
     if (error) {
       qc.setQueryData(key, prev);
       toast.error("Couldn't update status.");
