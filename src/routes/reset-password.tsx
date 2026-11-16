@@ -6,7 +6,7 @@ import { Loader2, CheckCircle2 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => ({ meta: [{ title: "Reset password — Expense It" }] }),
+  head: () => ({ meta: [{ title: "Reset password | Chore Match" }, { name: "description", content: "Reset your Chore Match password." }, { property: "og:title", content: "Reset password | Chore Match" }, { property: "og:description", content: "Reset your Chore Match password." }, { name: "robots", content: "noindex" }] }),
   component: ResetPassword,
 });
 
@@ -47,7 +47,7 @@ function ResetPassword() {
     setBusy(false);
     if (error) return toast.error(error.message);
     setDone(true);
-    setTimeout(() => nav({ to: "/dashboard" }), 1400);
+    setTimeout(() => nav({ to: "/", hash: "match" }), 1400);
   }
 
   if (invalid) {
@@ -72,7 +72,7 @@ function ResetPassword() {
             <CheckCircle2 className="size-6 text-primary" />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight">Password updated</h1>
-          <p className="mt-2 text-sm text-muted-foreground">Taking you to the dashboard…</p>
+          <p className="mt-2 text-sm text-muted-foreground">Taking you to your answer…</p>
         </motion.div>
       </div>
     );
