@@ -7,6 +7,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
 import { AuthShell, GoogleIcon } from "@/components/site/AuthShell";
 import { Field, inputCls } from "@/components/site/Field";
+import { signUpWithEmail } from "@/lib/email-signup";
 
 export const Route = createFileRoute("/signup")({
   ssr: false,
@@ -55,11 +56,7 @@ function Signup() {
     }
     setErrors({});
     setBusy(true);
-    const { data, error } = await supabase.auth.signUp({
-      email: p.data.email,
-      password: p.data.password,
-      options: { emailRedirectTo: window.location.origin, data: { full_name: p.data.name } },
-    });
+    const { data, error } = await signUpWithEmail(p.data.email, p.data.password, p.data.name);
     setBusy(false);
     if (error) { setError(error.message); return; }
     if (!data.session) setSentTo(p.data.email);
@@ -75,7 +72,7 @@ function Signup() {
       <AuthShell title="Check your email" subtitle="One more step.">
         <div className="text-center">
           <MailCheck className="mx-auto size-10 text-primary" />
-          <p className="mt-4 text-sm">We sent a confirmation link to <b>{sentTo}</b>. Click it to finish creating your account, then sign in.</p>
+          <p className="mt-4 text-sm">Check <b>{sentTo}</b> for a confirmation link. Click it to confirm your email and sign in to Chore Match.</p>
           <Link to="/login" className="mt-6 inline-flex min-h-11 items-center rounded-full border border-border px-5 text-sm font-semibold">Go to sign in</Link>
         </div>
       </AuthShell>
