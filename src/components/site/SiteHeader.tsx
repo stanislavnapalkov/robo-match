@@ -60,7 +60,7 @@ export function SiteHeader() {
         <div className="ml-auto flex items-center gap-2">
           <button
             onClick={booking.open}
-            className="hidden min-h-10 items-center gap-2 rounded-full border border-border px-4 text-sm font-semibold transition hover:border-primary hover:text-primary sm:inline-flex"
+            className="hidden min-h-10 items-center gap-2 rounded-full border border-border bg-surface px-4 text-sm font-semibold transition hover:border-primary hover:text-primary sm:inline-flex"
           >
             <CalendarCheck className="size-4" /> Book a visit
           </button>
@@ -68,7 +68,7 @@ export function SiteHeader() {
           {ready && !user && (
             <div className="hidden items-center gap-1 md:flex">
               <Link to="/login" className={linkCls}>Sign in</Link>
-              <Link to="/signup" className="inline-flex min-h-10 items-center rounded-full bg-primary px-4 text-sm font-semibold text-primary-foreground">Sign up</Link>
+              <Link to="/signup" className="inline-flex min-h-10 items-center rounded-full border border-border bg-surface px-4 text-sm font-semibold transition hover:border-primary hover:text-primary">Sign up</Link>
             </div>
           )}
 
@@ -99,13 +99,13 @@ export function SiteHeader() {
                 {links}
               </nav>
               <div className="mt-6 grid gap-2">
-                <button onClick={() => { setOpen(false); booking.open(); }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-primary-foreground">
+                <button onClick={() => { setOpen(false); booking.open(); }} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-border bg-surface text-sm font-semibold transition hover:border-primary hover:text-primary">
                   <CalendarCheck className="size-4" /> Book a visit
                 </button>
                 {ready && !user && (
                   <div className="grid grid-cols-2 gap-2">
                     <Link to="/login" onClick={() => setOpen(false)} className="inline-flex min-h-12 items-center justify-center rounded-full border border-border text-sm font-semibold">Sign in</Link>
-                    <Link to="/signup" onClick={() => setOpen(false)} className="inline-flex min-h-12 items-center justify-center rounded-full border border-border text-sm font-semibold">Sign up</Link>
+                    <Link to="/signup" onClick={() => setOpen(false)} className="inline-flex min-h-12 items-center justify-center rounded-full border border-border bg-surface text-sm font-semibold transition hover:border-primary hover:text-primary">Sign up</Link>
                   </div>
                 )}
                 {ready && user && (

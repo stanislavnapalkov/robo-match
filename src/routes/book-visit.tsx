@@ -24,6 +24,7 @@ function BookVisitPage() {
       <div>
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">Book a visit</p>
         <h1 className="mt-3 text-3xl font-semibold md:text-5xl">We'll come to your home.</h1>
+        <p className="mt-4 text-sm font-medium">One clear price, quoted before we come. Visits from $250. We serve Los Angeles and 25 miles around.</p>
         <p className="mt-4 text-muted-foreground">
           See a robot in your own living room, get it set up, teach it to pick up toys, or have it checked and repaired. Pick a time that suits you.
         </p>

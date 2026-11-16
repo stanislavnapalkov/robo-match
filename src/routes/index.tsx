@@ -58,7 +58,7 @@ function Home() {
                 : "Chore Match tells tired parents, in under a minute, whether any home robot can really tidy their kids' toys — Buy, Wait or Avoid — with the real delivered price and ship date. No hype, no affiliate links."}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/" hash="match" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-glow">
+              <Link to="/" hash="match" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground shadow-glow sm:w-auto">
                 {user ? "See my answer" : "Get my honest answer"} <ArrowDown className="size-4" />
               </Link>
               <button onClick={booking.open} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-border bg-surface px-6 text-sm font-semibold backdrop-blur transition hover:border-primary hover:text-primary">
@@ -133,7 +133,7 @@ function Home() {
               <li className="flex gap-3"><span className="mt-1 size-2.5 shrink-0 rounded-full bg-wait" /><span><b>Wait</b> — something fits your budget, but nothing is proven yet.</span></li>
               <li className="flex gap-3"><span className="mt-1 size-2.5 shrink-0 rounded-full bg-avoid" /><span><b>Avoid</b> — nothing sold to families fits your budget.</span></li>
             </ul>
-            <Link to="/robots" className="mt-6 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+            <Link to="/robots" className="mt-6 inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
               See every robot we track <ArrowRight className="size-4" />
             </Link>
           </div>

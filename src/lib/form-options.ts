@@ -10,6 +10,14 @@ export type ServiceValue = (typeof SERVICE_OPTIONS)[number]["value"];
 
 export const TIME_SLOTS = ["09:00", "10:00", "11:00", "12:00", "13:00", "14:00", "15:00", "16:00", "17:00", "18:00", "19:00"];
 
+/** Display helper: "09:00" -> "9:00 AM". Saved values stay as they are. */
+export function fmtTime12(t: string) {
+  const [h, m] = t.split(":").map(Number);
+  const ampm = h >= 12 ? "PM" : "AM";
+  const hour = h % 12 === 0 ? 12 : h % 12;
+  return `${hour}:${String(m).padStart(2, "0")} ${ampm}`;
+}
+
 export const BOOKING_STATUSES = [
   { value: "pending", label: "Pending" },
   { value: "confirmed", label: "Confirmed" },
