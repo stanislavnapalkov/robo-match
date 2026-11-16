@@ -51,8 +51,18 @@ describe("verdict rules", () => {
     expect(v.pick?.slug).toBe("nori-robotics-nori-a3");
   });
 
-  it("does not invent a delivered total when shipping isn't published (Flourish 1)", () => {
+  it("shows the delivered estimate from the latest robot list (Flourish 1)", () => {
     const f = builtInRules.robots.find((r) => r.slug === "flourish-1")!;
-    expect(priceLine(f)).toBe("$3,555 list price plus shipping (not published)");
+    expect(priceLine(f)).toBe("$4,377 delivered (estimate)");
+  });
+
+  it("does not invent a delivered total when shipping isn't published", () => {
+    expect(priceLine({ ...builtInRules.robots[0], deliveredUsd: null, listPriceUsd: 3555 })).toBe("$3,555 list price plus shipping (not published)");
+  });
+
+  it("counts exactly 4 household-help robots sold to families in the latest list", () => {
+    expect(builtInRules.robots.filter((r) => r.soldToFamilies).map((r) => r.slug).sort()).toEqual(
+      ["1x-neo", "flourish-1", "nori-robotics-nori-a3", "weave-isaac-1"],
+    );
   });
 });
