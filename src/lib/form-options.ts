@@ -4,6 +4,7 @@ export const SERVICE_OPTIONS = [
   { value: "toy_training", label: "Toy pickup training session" },
   { value: "maintenance", label: "Maintenance check" },
   { value: "repair", label: "Repair visit" },
+  { value: "programming_help", label: "Programming help" },
 ] as const;
 export type ServiceValue = (typeof SERVICE_OPTIONS)[number]["value"];
 

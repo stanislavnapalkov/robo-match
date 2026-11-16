@@ -689,6 +689,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_delete_user: { Args: { _user_id: string }; Returns: undefined }
+      admin_list_users: {
+        Args: never
+        Returns: {
+          confirmed_at: string
+          created_at: string
+          email: string
+          full_name: string
+          id: string
+          is_admin: boolean
+          last_sign_in_at: string
+        }[]
+      }
       apply_policy_violations: {
         Args: { _expense_id: string; _violations: Json }
         Returns: undefined
