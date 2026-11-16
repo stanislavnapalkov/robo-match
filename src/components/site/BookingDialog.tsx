@@ -7,7 +7,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Field, inputCls } from "@/components/site/Field";
-import { SERVICE_OPTIONS, TIME_SLOTS, optionLabel } from "@/lib/form-options";
+import { SERVICE_OPTIONS, TIME_SLOTS, fmtTime12, optionLabel } from "@/lib/form-options";
 import { builtInRules } from "@/lib/verdict";
 
 const BookingCtx = createContext<{ open: () => void }>({ open: () => {} });
@@ -92,7 +92,7 @@ export function BookingForm({ onDone, inline = false }: { onDone: () => void; in
         <h2 className="mt-5 text-2xl font-semibold">Visit requested</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {optionLabel(SERVICE_OPTIONS, done.service)} on{" "}
-          {new Date(`${done.date}T00:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} at {done.time}.
+          {new Date(`${done.date}T00:00:00`).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })} at {fmtTime12(done.time)}.
         </p>
         <p className="mt-1 text-xs text-muted-foreground">Status: Pending · Reference {done.id.slice(0, 8).toUpperCase()}</p>
         <button onClick={onDone} className="mt-6 inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">
@@ -109,7 +109,7 @@ export function BookingForm({ onDone, inline = false }: { onDone: () => void; in
           <DialogTitle className="flex items-center gap-2 text-xl font-semibold">
             <CalendarCheck className="size-5 text-primary" /> Book a visit
           </DialogTitle>
-          <DialogDescription>We'll come to your home to show, set up or service a robot. You'll stay on this page.</DialogDescription>
+          <DialogDescription>We'll come to your home to show, set up or service a robot. You'll stay on this page. One clear price, quoted before we come. Visits from $250. We serve Los Angeles and 25 miles around.</DialogDescription>
         </DialogHeader>
       )}
 
@@ -143,7 +143,7 @@ export function BookingForm({ onDone, inline = false }: { onDone: () => void; in
         <Field label="Preferred time" error={errors.preferred_time}>
           <Select value={f.preferred_time} onValueChange={set("preferred_time")}>
             <SelectTrigger className={inputCls}><SelectValue placeholder="Pick a time" /></SelectTrigger>
-            <SelectContent>{TIME_SLOTS.map((t) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent>
+            <SelectContent>{TIME_SLOTS.map((t) => <SelectItem key={t} value={t}>{fmtTime12(t)}</SelectItem>)}</SelectContent>
           </Select>
         </Field>
       </div>
