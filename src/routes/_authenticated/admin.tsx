@@ -7,14 +7,14 @@ import { supabase } from "@/integrations/supabase/client";
 import { useIsAdmin } from "@/hooks/use-is-admin";
 import { BUDGET_OPTIONS, FLOOR_OPTIONS, SURFACE_OPTIONS, TOY_OPTIONS, labelFor } from "@/lib/verdict";
 import {
-  BOOKING_STATUSES, EXPERIENCE_OPTIONS, GIFT_STATUSES, GOAL_OPTIONS, HELP_STATUSES, SERVICE_OPTIONS, fmtDate, optionLabel,
+  BOOKING_STATUSES, GIFT_STATUSES, GOAL_OPTIONS, HELP_STATUSES, SERVICE_OPTIONS, fmtDate, optionLabel,
 } from "@/lib/form-options";
 import { VerdictBadge } from "@/components/site/VerdictBadge";
 import { inputCls } from "@/components/site/Field";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/admin")({
-  head: () => ({ meta: [{ title: "Admin dashboard | Chore Match" }, { name: "description", content: "Review bookings, answers, programming requests and gift card orders." }, { name: "robots", content: "noindex" }] }),
+  head: () => ({ meta: [{ title: "Admin dashboard | Chore Match" }, { name: "description", content: "Review visit bookings, match answers and gift card orders." }, { name: "robots", content: "noindex" }] }),
   component: AdminPage,
 });
 
@@ -53,13 +53,18 @@ function useTable<T extends "bookings" | "match_submissions" | "programming_requ
 function Dashboard() {
   const bookings = useTable("bookings");
   const answers = useTable("match_submissions");
-  const help = useTable("programming_requests");
+  const oldRequests = useTable("programming_requests");
   const gifts = useTable("gift_card_orders");
 
+  const visits = useMemo(
+    () => toVisits(bookings.data ?? [], oldRequests.data ?? []),
+    [bookings.data, oldRequests.data],
+  );
+
   const stats = [
-    { k: bookings.data?.filter((b) => b.status === "pending").length ?? 0, v: "Pending visits" },
+    { k: visits.filter((v) => v.status === "pending" || v.status === "new").length, v: "Pending visits" },
+    { k: visits.filter((v) => v.status === "confirmed" || v.status === "in_progress").length, v: "Confirmed visits" },
     { k: answers.data?.length ?? 0, v: "Answers" },
-    { k: help.data?.filter((h) => h.status === "new").length ?? 0, v: "New help requests" },
     { k: gifts.data?.filter((g) => g.status === "awaiting_payment").length ?? 0, v: "Gift cards awaiting payment" },
   ];
 
@@ -78,14 +83,12 @@ function Dashboard() {
 
       <Tabs defaultValue="bookings" className="mt-8">
         <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 rounded-2xl bg-surface p-1">
-          <TabsTrigger value="bookings" className="min-h-9 rounded-xl">Bookings</TabsTrigger>
+          <TabsTrigger value="bookings" className="min-h-9 rounded-xl">Book visits</TabsTrigger>
           <TabsTrigger value="answers" className="min-h-9 rounded-xl">Answers</TabsTrigger>
-          <TabsTrigger value="help" className="min-h-9 rounded-xl">Programming help</TabsTrigger>
           <TabsTrigger value="gifts" className="min-h-9 rounded-xl">Gift cards</TabsTrigger>
         </TabsList>
-        <TabsContent value="bookings"><BookingsTable rows={bookings.data ?? []} loading={bookings.isLoading} /></TabsContent>
+        <TabsContent value="bookings"><BookingsTable rows={visits} loading={bookings.isLoading || oldRequests.isLoading} /></TabsContent>
         <TabsContent value="answers"><AnswersTable rows={answers.data ?? []} loading={answers.isLoading} /></TabsContent>
-        <TabsContent value="help"><HelpTable rows={help.data ?? []} loading={help.isLoading} /></TabsContent>
         <TabsContent value="gifts"><GiftsTable rows={gifts.data ?? []} loading={gifts.isLoading} /></TabsContent>
       </Tabs>
     </div>
@@ -121,22 +124,81 @@ function Wrap({ children, loading, empty }: { children: React.ReactNode; loading
 }
 
 type Booking = { id: string; robot_model: string; owner_name: string; email: string; phone: string; service: string; preferred_date: string; preferred_time: string; notes: string | null; status: string; created_at: string };
-function BookingsTable({ rows, loading }: { rows: Booking[]; loading: boolean }) {
+type OldRequest = { id: string; name: string; email: string; robot_model: string; goal: string; details: string; status: string; created_at: string };
+type VisitRow = {
+  id: string;
+  source: StatusTable;
+  robot_model: string;
+  owner_name: string;
+  email: string;
+  phone: string;
+  service: string;
+  date: string | null;
+  time: string | null;
+  notes: string | null;
+  status: string;
+  created_at: string;
+  statuses: readonly { value: string; label: string }[];
+};
+
+function toVisits(bookings: Booking[], oldRequests: OldRequest[]): VisitRow[] {
+  return [
+    ...bookings.map((b) => ({
+      id: b.id,
+      source: "bookings" as StatusTable,
+      robot_model: b.robot_model,
+      owner_name: b.owner_name,
+      email: b.email,
+      phone: b.phone,
+      service: optionLabel(SERVICE_OPTIONS, b.service),
+      date: b.preferred_date,
+      time: b.preferred_time,
+      notes: b.notes,
+      status: b.status,
+      created_at: b.created_at,
+      statuses: BOOKING_STATUSES,
+    })),
+    ...oldRequests.map((r) => ({
+      id: r.id,
+      source: "programming_requests" as StatusTable,
+      robot_model: r.robot_model,
+      owner_name: r.name,
+      email: r.email,
+      phone: "—",
+      service: optionLabel(GOAL_OPTIONS, r.goal),
+      date: null,
+      time: null,
+      notes: r.details,
+      status: r.status,
+      created_at: r.created_at,
+      statuses: HELP_STATUSES,
+    })),
+  ];
+}
+
+const STATUS_FILTERS = [...BOOKING_STATUSES, ...HELP_STATUSES];
+
+function BookingsTable({ rows, loading }: { rows: VisitRow[]; loading: boolean }) {
   const update = useStatusUpdate("bookings");
+  const updateOld = useStatusUpdate("programming_requests");
   const [status, setStatus] = useState("all");
   const [sort, setSort] = useState("date");
   const [q, setQ] = useState("");
   const list = useMemo(() => {
     const s = q.toLowerCase();
     const l = rows.filter((r) => (status === "all" || r.status === status) && (!s || `${r.owner_name} ${r.email} ${r.robot_model}`.toLowerCase().includes(s)));
-    return [...l].sort((a, b) => (sort === "date" ? `${a.preferred_date}${a.preferred_time}`.localeCompare(`${b.preferred_date}${b.preferred_time}`) : b.created_at.localeCompare(a.created_at)));
+    return [...l].sort((a, b) => (
+      sort === "date"
+        ? `${a.date ?? "9999-12-31"}T${a.time ?? "23:59"}`.localeCompare(`${b.date ?? "9999-12-31"}T${b.time ?? "23:59"}`)
+        : b.created_at.localeCompare(a.created_at)
+    ));
   }, [rows, status, sort, q]);
   return (
     <>
       <div className="mt-4 grid gap-2 sm:grid-cols-3">
         <input aria-label="Search bookings" placeholder="Search owner, email, robot" className={inputCls} value={q} onChange={(e) => setQ(e.target.value)} />
         <select aria-label="Filter by status" className={inputCls} value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="all">All statuses</option>{BOOKING_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+          <option value="all">All statuses</option>{STATUS_FILTERS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
         </select>
         <select aria-label="Sort" className={inputCls} value={sort} onChange={(e) => setSort(e.target.value)}>
           <option value="date">Visit date (soonest)</option><option value="created">Newest requests</option>
@@ -150,12 +212,17 @@ function BookingsTable({ rows, loading }: { rows: Booking[]; loading: boolean })
               <tr key={b.id} className="border-t border-border">
                 <td className={td}><span className="font-medium">{b.robot_model}</span>{b.notes && <p className="mt-1 max-w-xs text-xs text-muted-foreground">{b.notes}</p>}</td>
                 <td className={td}>{b.owner_name}<p className="text-xs text-muted-foreground">{b.email}<br />{b.phone}</p></td>
-                <td className={td}>{optionLabel(SERVICE_OPTIONS, b.service)}</td>
-                <td className={td}>{fmtDate(`${b.preferred_date}T00:00:00`)}</td>
-                <td className={td}>{b.preferred_time}</td>
+                <td className={td}>{b.service}</td>
+                <td className={td}>{b.date ? fmtDate(`${b.date}T00:00:00`) : "—"}</td>
+                <td className={td}>{b.time ?? "—"}</td>
                 <td className={td}>
-                  <select aria-label={`Status for ${b.owner_name}`} className={selectCls} value={b.status} onChange={(e) => update(b.id, { status: e.target.value })}>
-                    {BOOKING_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
+                  <select
+                    aria-label={`Status for ${b.owner_name}`}
+                    className={selectCls}
+                    value={b.status}
+                    onChange={(e) => (b.source === "bookings" ? update(b.id, { status: e.target.value }) : updateOld(b.id, { status: e.target.value }))}
+                  >
+                    {b.statuses.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
                   </select>
                 </td>
               </tr>
@@ -200,33 +267,6 @@ function AnswersTable({ rows, loading }: { rows: Answer[]; loading: boolean }) {
         </table>
       </Wrap>
     </>
-  );
-}
-
-type Help = { id: string; name: string; email: string; robot_model: string; goal: string; experience: string; details: string; status: string; created_at: string };
-function HelpTable({ rows, loading }: { rows: Help[]; loading: boolean }) {
-  const update = useStatusUpdate("programming_requests");
-  return (
-    <Wrap loading={loading} empty={rows.length === 0}>
-      <table className="w-full min-w-[900px] text-sm">
-        <thead className="bg-surface"><tr><th className={th}>Date</th><th className={th}>From</th><th className={th}>Robot & goal</th><th className={th}>Details</th><th className={th}>Status</th></tr></thead>
-        <tbody>
-          {rows.map((h) => (
-            <tr key={h.id} className="border-t border-border">
-              <td className={td}>{fmtDate(h.created_at)}</td>
-              <td className={td}>{h.name}<p className="text-xs text-muted-foreground">{h.email}<br />{optionLabel(EXPERIENCE_OPTIONS, h.experience)}</p></td>
-              <td className={td}>{h.robot_model}<p className="text-xs text-muted-foreground">{optionLabel(GOAL_OPTIONS, h.goal)}</p></td>
-              <td className={`${td} max-w-sm whitespace-pre-wrap text-muted-foreground`}>{h.details}</td>
-              <td className={td}>
-                <select aria-label={`Status for ${h.name}`} className={selectCls} value={h.status} onChange={(e) => update(h.id, { status: e.target.value })}>
-                  {HELP_STATUSES.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-                </select>
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </Wrap>
   );
 }
 
