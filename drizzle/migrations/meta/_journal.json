@@ -29,6 +29,13 @@
       "when": 1794791770977,
       "tag": "0003_admin_on_email_confirm",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794792837822,
+      "tag": "0004_admin_users_and_delete",
+      "breakpoints": true
     }
   ]
 }
