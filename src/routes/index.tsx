@@ -40,7 +40,7 @@ function Home() {
       {/* HERO */}
       <section className="relative -mt-16 overflow-hidden pt-16">
         <div aria-hidden className="pointer-events-none absolute inset-0 opacity-60">
-          <DarkVeil hueShift={95} noiseIntensity={0} scanlineIntensity={0} speed={0.35} scanlineFrequency={0} warpAmount={0.2} resolutionScale={0.8} />
+          <DarkVeil hueShift={95} noiseIntensity={0} scanlineIntensity={0} speed={0.35} scanlineFrequency={0} warpAmount={0.2} resolutionScale={1} />
         </div>
         <div aria-hidden className="absolute inset-0 bg-hero" />
         <div aria-hidden className="absolute inset-0 grid-lines" />

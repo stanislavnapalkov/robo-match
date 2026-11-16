@@ -176,7 +176,7 @@ export function MatchTool() {
       return;
     }
     setSaved({ withEmail: !!trimmed });
-    toast.success(trimmed ? "Saved. We'll let you know when this answer changes." : "Your answer is saved.");
+    toast.success(trimmed ? "Saved, with your email for update alerts." : "Your answer is saved.");
     if (user) qc.invalidateQueries({ queryKey: ["my-latest-answer", user.id] });
   }
 
@@ -274,7 +274,7 @@ export function MatchTool() {
             {saved && (
               <p className="mb-5 flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm text-accent-foreground">
                 <CheckCircle2 className="size-4 shrink-0" />
-                {saved.withEmail ? "Saved. Your answer and email are stored; we'll tell you when this answer changes." : "Saved. Your answer is stored."}
+                {saved.withEmail ? "Saved. Your answer and email are stored for update alerts." : "Saved. Your answer is stored."}
               </p>
             )}
             <div className="flex flex-wrap items-center gap-4">
