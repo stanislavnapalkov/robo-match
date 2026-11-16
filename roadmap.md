@@ -11,6 +11,7 @@
 - [x] Tests for verdict rules (90 combinations)
 
 ## Waiting on the user
+- [ ] Standalone HTML/CSS/JS copy of the site: needs a choice between a 3-file page (index.html + style.css + app.js) or a full source .zip.
 - [ ] Review toy-proof judgments for NEO, Flourish 1, Isaac 1, Nori A3 (my reading of public demos) and ship dates.
 - [ ] Gift card checkout + emailing codes: needs payments (Pro plan for built-in Stripe, or own Stripe key) and a verified email domain.
 - [ ] "Notify me" / gift code emails: need a verified email domain.
