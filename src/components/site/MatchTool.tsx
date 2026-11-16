@@ -210,6 +210,15 @@ export function MatchTool() {
     } catch { /* ignore */ }
     setA({}); setRevealed(false); setSaved(null); setEmail(user?.email ?? ""); setForgetArmed(false);
     toast("Your answers on this device are forgotten.");
+    backToTool();
+  }
+
+  // After forgetting, land the reader back on the tool heading.
+  function backToTool() {
+    const tool = document.getElementById("match");
+    if (!tool) return;
+    tool.focus({ preventScroll: true });
+    requestAnimationFrame(() => tool.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
   const name = visit.data?.name?.split(" ")[0];

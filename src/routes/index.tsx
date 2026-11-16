@@ -120,11 +120,11 @@ function Home() {
       </section>
 
       {/* TOOL */}
-      <section id="match" className="relative border-y border-border bg-hero">
+      <section id="match" aria-labelledby="match-title" tabIndex={-1} className="relative border-y border-border bg-hero focus:outline-none">
         <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 md:px-8 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">The tool</p>
-            <h2 className="mt-3 text-3xl font-semibold leading-tight md:text-4xl">Buy, Wait or Avoid?</h2>
+            <h2 id="match-title" className="mt-3 text-3xl font-semibold leading-tight md:text-4xl">Buy, Wait or Avoid?</h2>
             <p className="mt-4 text-muted-foreground">
               Answer three questions. We check every robot sold to families against your toys, stairs, floors and budget.
             </p>
