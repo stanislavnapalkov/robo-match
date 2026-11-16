@@ -1,6 +1,7 @@
 # Roadmap — Chore Match
 
 ## Done
+- [x] Verify email links use the configured published Site URL instead of the signup preview origin.
 - [x] Replaced Expense It with Chore Match (landing, Buy/Wait/Avoid tool, robot list)
 - [x] Database: answers, bookings, programming help, gift card orders, profiles, admin role, privacy rules
 - [x] Sign up / sign in / sign out; "Welcome back" with last answer + changes

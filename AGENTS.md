@@ -1,4 +1,5 @@
 <!-- AGENT-MEMORY:BEGIN -->
+- Email signup uses Auth's configured Site URL without an emailRedirectTo override so Verify links open the published app rather than the editor preview.
 - Robot data lives in `src/data/robot-rules.json` (built into the bundle, never fetched) so verdicts always work offline; verdict logic is pure in `src/lib/verdict.ts` with tests in `src/lib/verdict.test.ts` (run `bunx vitest run`). Change rules only with tests.
 - Public forms insert directly from the browser via the Supabase client; RLS allows anon/auth INSERT only with `user_id` null or self and default status. Only admins (`has_role(uid,'admin')`) read all rows / change status.
 - Public answers list uses the `public_match_answers()` security-definer function so emails never leave the database.
