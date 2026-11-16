@@ -16,6 +16,7 @@ import {
 import { RobotCard } from "@/components/site/RobotCard";
 import { inputCls } from "@/components/site/Field";
 import { optionLabel, SERVICE_OPTIONS, BOOKING_STATUSES, fmtDate } from "@/lib/form-options";
+import { isForgottenAnswer } from "@/lib/forgotten-answer";
 
 const STORE_KEY = "cm-answers-v1";
 type Partial3 = { toys?: ToyChoice; floors?: Floors; surface?: Surface; budget?: Budget };
@@ -66,6 +67,16 @@ export function MatchTool() {
   const [forgetArmed, setForgetArmed] = useState(false);
   const [copied, setCopied] = useState(false);
   const restoredFromAccount = useRef(false);
+  const [forgottenAt, setForgottenAt] = useState<string | null>(null);
+  const [forgetLoaded, setForgetLoaded] = useState(false);
+  const forgetKey = `cm-forgotten-answer-v1:${user?.id ?? "guest"}`;
+
+  useEffect(() => {
+    restoredFromAccount.current = false;
+    try { setForgottenAt(localStorage.getItem(forgetKey)); }
+    catch { setForgottenAt(null); }
+    setForgetLoaded(true);
+  }, [forgetKey]);
 
   // Restore on this device
   useEffect(() => {
@@ -90,10 +101,11 @@ export function MatchTool() {
     queryKey: ["my-latest-answer", user?.id],
     enabled: !!user,
     queryFn: async () => {
+      if (!user) return null;
       const { data, error } = await supabase
         .from("match_submissions")
         .select("toy_types, floors, floor_surface, budget, verdict, robot_picked, robot_name, robot_price_usd, robot_status, created_at")
-        .eq("user_id", user!.id)
+        .eq("user_id", user.id)
         .order("created_at", { ascending: false })
         .limit(1)
         .maybeSingle();
@@ -125,10 +137,11 @@ export function MatchTool() {
   });
 
   // Show the last answer + verdict right away for returning members
+  const prev = forgetLoaded && latest.data && !isForgottenAnswer(latest.data.created_at, forgottenAt) ? latest.data : null;
   useEffect(() => {
-    if (!latest.data || restoredFromAccount.current) return;
+    if (!prev || restoredFromAccount.current) return;
     restoredFromAccount.current = true;
-    const l = latest.data;
+    const l = prev;
     const next: Partial3 = { toys: l.toy_types as ToyChoice, floors: l.floors as Floors, surface: l.floor_surface as Surface, budget: l.budget as Budget };
     setA(next);
     setRevealed(true);
@@ -136,11 +149,11 @@ export function MatchTool() {
     if (window.location.hash === "#match") {
       requestAnimationFrame(() => document.getElementById("match")?.scrollIntoView({ behavior: "smooth", block: "start" }));
     }
-  }, [latest.data]);
+  }, [prev]);
 
   const complete = !!(a.toys && a.floors && a.surface && a.budget);
   const result: VerdictResult | null = useMemo(() => (complete ? getVerdict(a as Answers) : null), [a, complete]);
-  const changes = useMemo(() => (latest.data ? changesSince(latest.data) : []), [latest.data]);
+  const changes = useMemo(() => (prev ? changesSince(prev) : []), [prev]);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -188,12 +201,17 @@ export function MatchTool() {
 
   function forget() {
     if (!forgetArmed) { setForgetArmed(true); setTimeout(() => setForgetArmed(false), 4000); return; }
-    try { localStorage.removeItem(STORE_KEY); } catch { /* ignore */ }
+    const cutoff = new Date().toISOString();
+    setForgottenAt(cutoff);
+    restoredFromAccount.current = false;
+    try {
+      localStorage.removeItem(STORE_KEY);
+      localStorage.setItem(forgetKey, cutoff);
+    } catch { /* ignore */ }
     setA({}); setRevealed(false); setSaved(null); setEmail(user?.email ?? ""); setForgetArmed(false);
     toast("Your answers on this device are forgotten.");
   }
 
-  const prev = latest.data;
   const name = visit.data?.name?.split(" ")[0];
 
   return (
