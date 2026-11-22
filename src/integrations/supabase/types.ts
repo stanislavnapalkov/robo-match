@@ -591,6 +591,47 @@ export type Database = {
         }
         Relationships: []
       }
+      public_answers: {
+        Row: {
+          budget: string
+          created_at: string
+          floor_surface: string
+          floors: string
+          id: string
+          robot_name: string | null
+          toy_types: string
+          verdict: string
+        }
+        Insert: {
+          budget: string
+          created_at: string
+          floor_surface: string
+          floors: string
+          id: string
+          robot_name?: string | null
+          toy_types: string
+          verdict: string
+        }
+        Update: {
+          budget?: string
+          created_at?: string
+          floor_surface?: string
+          floors?: string
+          id?: string
+          robot_name?: string | null
+          toy_types?: string
+          verdict?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "public_answers_id_fkey"
+            columns: ["id"]
+            isOneToOne: true
+            referencedRelation: "match_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       receipt_jobs: {
         Row: {
           consumed: boolean
