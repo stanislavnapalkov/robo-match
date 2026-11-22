@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
-import { Search } from "lucide-react";
+import { useMemo, useState, type ReactNode } from "react";
+import { ArrowDown, ArrowUp, ArrowUpDown, Search } from "lucide-react";
 import { builtInRules, familyRobots, priceOf, type Robot } from "@/lib/verdict";
 import { RobotCard } from "@/components/site/RobotCard";
 import { inputCls } from "@/components/site/Field";
@@ -22,11 +22,20 @@ export const Route = createFileRoute("/robots")({
 
 const HANDS: Record<string, string> = { included: "Hands", "fixed-grippers": "Fixed grippers", optional: "Hands optional", none: "No hands" };
 const WHO: Record<string, string> = { anyone: "Anyone", business: "Businesses", research: "Researchers", restricted: "Restricted" };
+const GRIP_RANK: Record<string, number> = { included: 3, "fixed-grippers": 2, optional: 1, none: 0 };
+
+type SortKey = "name" | "who" | "status" | "price" | "grip" | "checked";
+type SortDir = "asc" | "desc";
+
+function whoLabel(r: Robot) {
+  return r.soldToFamilies ? "Families" : WHO[r.whoCanBuy] ?? r.whoCanBuy;
+}
 
 function RobotsPage() {
   const [scope, setScope] = useState<"family" | "all">("family");
   const [q, setQ] = useState("");
-  const [sort, setSort] = useState<"price" | "name">("price");
+  const [sortKey, setSortKey] = useState<SortKey>("price");
+  const [sortDir, setSortDir] = useState<SortDir>("asc");
 
   const list = useMemo(() => {
     let l: Robot[] = scope === "family" ? familyRobots(builtInRules) : builtInRules.robots;
@@ -34,8 +43,38 @@ function RobotsPage() {
       const s = q.toLowerCase();
       l = l.filter((r) => `${r.name} ${r.maker}`.toLowerCase().includes(s));
     }
-    return [...l].sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name) : (priceOf(a) ?? Infinity) - (priceOf(b) ?? Infinity)));
-  }, [scope, q, sort]);
+    const dir = sortDir === "asc" ? 1 : -1;
+    const cmp = (a: Robot, b: Robot): number => {
+      switch (sortKey) {
+        case "name": return a.name.localeCompare(b.name);
+        case "who": return whoLabel(a).localeCompare(whoLabel(b));
+        case "status": return a.status.localeCompare(b.status);
+        case "grip": return (GRIP_RANK[a.hands] ?? 0) - (GRIP_RANK[b.hands] ?? 0);
+        case "checked": return (a.lastChecked ?? "").localeCompare(b.lastChecked ?? "");
+        default: return (priceOf(a) ?? Infinity) - (priceOf(b) ?? Infinity);
+      }
+    };
+    return [...l].sort((a, b) => dir * cmp(a, b));
+  }, [scope, q, sortKey, sortDir]);
+
+  function toggleSort(k: SortKey) {
+    if (sortKey === k) setSortDir((d) => (d === "asc" ? "desc" : "asc"));
+    else { setSortKey(k); setSortDir("asc"); }
+  }
+
+  const selectValue = sortDir === "asc" && (sortKey === "price" || sortKey === "name") ? sortKey : null;
+
+  function Th({ k, children }: { k: SortKey; children: ReactNode }) {
+    const active = sortKey === k;
+    return (
+      <th className="px-4 py-3" {...(active ? { "aria-sort": sortDir === "asc" ? ("ascending" as const) : ("descending" as const) } : {})}>
+        <button type="button" onClick={() => toggleSort(k)} className="inline-flex min-h-11 items-center gap-1 uppercase tracking-wider transition hover:text-foreground">
+          {children}
+          {active ? (sortDir === "asc" ? <ArrowUp className="size-3" /> : <ArrowDown className="size-3" />) : <ArrowUpDown className="size-3 opacity-40" />}
+        </button>
+      </th>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-14 md:px-8">
@@ -58,8 +97,8 @@ function RobotsPage() {
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search robot or maker" className={`${inputCls} pl-10`} aria-label="Search robots" />
         </div>
-        <Select value={sort} onValueChange={(v) => setSort(v as "price" | "name")}>
-          <SelectTrigger className={`${inputCls} md:w-44`} aria-label="Sort robots"><SelectValue /></SelectTrigger>
+        <Select {...(selectValue ? { value: selectValue } : {})} onValueChange={(v) => { setSortKey(v as "price" | "name"); setSortDir("asc"); }}>
+          <SelectTrigger className={`${inputCls} md:w-44`} aria-label="Sort robots"><SelectValue placeholder="Sort by" /></SelectTrigger>
           <SelectContent>
             <SelectItem value="price">Lowest price first</SelectItem>
             <SelectItem value="name">Name A–Z</SelectItem>
@@ -75,7 +114,7 @@ function RobotsPage() {
         <div className="mt-8 overflow-x-auto rounded-2xl border border-border">
           <table className="w-full min-w-[760px] text-sm">
             <thead className="bg-surface text-left text-xs uppercase tracking-wider text-muted-foreground">
-              <tr><th className="px-4 py-3">Robot</th><th className="px-4 py-3">Sold to</th><th className="px-4 py-3">Status</th><th className="px-4 py-3">US delivered</th><th className="px-4 py-3">Grip</th><th className="px-4 py-3">Checked</th></tr>
+              <tr><Th k="name">Robot</Th><Th k="who">Sold to</Th><Th k="status">Status</Th><Th k="price">US delivered</Th><Th k="grip">Grip</Th><Th k="checked">Checked</Th></tr>
             </thead>
             <tbody>
               {list.map((r) => (
