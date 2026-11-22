@@ -4,6 +4,7 @@ import { Search } from "lucide-react";
 import { builtInRules, familyRobots, priceOf, type Robot } from "@/lib/verdict";
 import { RobotCard } from "@/components/site/RobotCard";
 import { inputCls } from "@/components/site/Field";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/robots")({
   head: () => ({
@@ -57,10 +58,13 @@ function RobotsPage() {
           <Search className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search robot or maker" className={`${inputCls} pl-10`} aria-label="Search robots" />
         </div>
-        <select value={sort} onChange={(e) => setSort(e.target.value as "price" | "name")} className={`${inputCls} md:w-44`} aria-label="Sort robots">
-          <option value="price">Lowest price first</option>
-          <option value="name">Name A–Z</option>
-        </select>
+        <Select value={sort} onValueChange={(v) => setSort(v as "price" | "name")}>
+          <SelectTrigger className={`${inputCls} md:w-44`} aria-label="Sort robots"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="price">Lowest price first</SelectItem>
+            <SelectItem value="name">Name A–Z</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {scope === "family" ? (
