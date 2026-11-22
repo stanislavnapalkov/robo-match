@@ -15,6 +15,7 @@ import {
 } from "@/lib/verdict";
 import { RobotCard } from "@/components/site/RobotCard";
 import { inputCls } from "@/components/site/Field";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { optionLabel, SERVICE_OPTIONS, BOOKING_STATUSES, fmtDate } from "@/lib/form-options";
 import { isForgottenAnswer } from "@/lib/forgotten-answer";
 
@@ -189,7 +190,6 @@ export function MatchTool() {
       return;
     }
     setSaved({ withEmail: !!trimmed });
-    toast.success(trimmed ? "Saved, with your email for update alerts." : "Your answer is saved.");
     if (user) qc.invalidateQueries({ queryKey: ["my-latest-answer", user.id] });
   }
 
@@ -298,12 +298,6 @@ export function MatchTool() {
             className="rounded-3xl border border-border bg-card p-5 shadow-card md:p-7"
             aria-live="polite"
           >
-            {saved && (
-              <p className="mb-5 flex items-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm text-accent-foreground">
-                <CheckCircle2 className="size-4 shrink-0" />
-                {saved.withEmail ? "Saved. Your answer and email are stored for update alerts." : "Saved. Your answer is stored."}
-              </p>
-            )}
             <div className="flex flex-wrap items-center gap-4">
               <span className={`font-display rounded-2xl px-5 py-3 text-3xl font-bold uppercase md:text-4xl ${VERDICT_STYLE[result.verdict]}`}>{result.headline}</span>
               <p className="max-w-xl text-sm text-muted-foreground">{result.reason}</p>
@@ -347,6 +341,29 @@ export function MatchTool() {
           </motion.section>
         )}
       </AnimatePresence>
+
+      <Dialog open={!!saved} onOpenChange={(open) => { if (!open) setSaved(null); }}>
+        <DialogContent className="border-border bg-popover text-center sm:max-w-sm rounded-3xl">
+          <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-accent text-primary">
+            <CheckCircle2 className="size-7" />
+          </div>
+          <DialogHeader className="text-center sm:text-center">
+            <DialogTitle className="text-xl font-semibold">Your answer is saved</DialogTitle>
+            <DialogDescription>
+              {saved?.withEmail
+                ? "Your answer and email are stored. We'll only write when your verdict changes."
+                : "Your verdict is stored. Come back any time to see what changed."}
+            </DialogDescription>
+          </DialogHeader>
+          <button
+            type="button"
+            onClick={() => setSaved(null)}
+            className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-glow"
+          >
+            Done
+          </button>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
