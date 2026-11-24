@@ -7,6 +7,7 @@ import { BUDGET_OPTIONS, FLOOR_OPTIONS, SURFACE_OPTIONS, TOY_OPTIONS, labelFor }
 import { BOOKING_STATUSES, GIFT_STATUSES, GOAL_OPTIONS, HELP_STATUSES, SERVICE_OPTIONS, fmtDate, optionLabel } from "@/lib/form-options";
 import { VerdictBadge, StatusPill } from "@/components/site/VerdictBadge";
 import { inputCls } from "@/components/site/Field";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 type Tab = "everyone" | "mine";
 
@@ -83,16 +84,25 @@ function Everyone() {
     <div className="mt-6">
       <div className="flex flex-col gap-3 md:flex-row md:items-center">
         <p className="text-sm text-muted-foreground">{data.length} answers · {counts.buy} buy · {counts.wait} wait · {counts.avoid} avoid</p>
-        <div className="grid grid-cols-3 gap-2 md:ml-auto md:flex">
-          <select aria-label="Filter by verdict" className={`${inputCls} md:w-36`} value={verdict} onChange={(e) => setVerdict(e.target.value)}>
-            <option value="all">All verdicts</option><option value="buy">Buy</option><option value="wait">Wait</option><option value="avoid">Avoid</option>
-          </select>
-          <select aria-label="Filter by toys" className={`${inputCls} md:w-48`} value={toy} onChange={(e) => setToy(e.target.value)}>
-            <option value="all">All toys</option>{TOY_OPTIONS.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-          </select>
-          <select aria-label="Sort" className={`${inputCls} md:w-40`} value={sort} onChange={(e) => setSort(e.target.value)}>
-            <option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="budget">Highest budget</option>
-          </select>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 md:ml-auto md:flex">
+          <Select value={verdict} onValueChange={setVerdict}>
+            <SelectTrigger className={`${inputCls} md:w-36`} aria-label="Filter by verdict"><SelectValue placeholder="All verdicts" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All verdicts</SelectItem><SelectItem value="buy">Buy</SelectItem><SelectItem value="wait">Wait</SelectItem><SelectItem value="avoid">Avoid</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select value={toy} onValueChange={setToy}>
+            <SelectTrigger className={`${inputCls} md:w-48`} aria-label="Filter by toys"><SelectValue placeholder="All toys" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All toys</SelectItem>{TOY_OPTIONS.map((t) => <SelectItem key={t.value} value={t.value}>{t.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+          <Select value={sort} onValueChange={setSort}>
+            <SelectTrigger className={`${inputCls} md:w-40`} aria-label="Sort"><SelectValue placeholder="Newest first" /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="newest">Newest first</SelectItem><SelectItem value="oldest">Oldest first</SelectItem><SelectItem value="budget">Highest budget</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
       </div>
       {isLoading && <p className="mt-8 text-sm text-muted-foreground">Loading answers…</p>}

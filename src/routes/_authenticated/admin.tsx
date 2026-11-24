@@ -12,6 +12,7 @@ import {
 import { VerdictBadge } from "@/components/site/VerdictBadge";
 import { inputCls } from "@/components/site/Field";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({ meta: [{ title: "Admin dashboard | Chore Match" }, { name: "description", content: "Review visit bookings, match answers and gift card orders." }, { name: "robots", content: "noindex" }] }),
@@ -262,12 +263,18 @@ function BookingsTable({ rows, loading }: { rows: VisitRow[]; loading: boolean }
     <>
       <div className="mt-4 grid gap-2 sm:grid-cols-3">
         <input aria-label="Search bookings" placeholder="Search owner, email, robot" className={inputCls} value={q} onChange={(e) => setQ(e.target.value)} />
-        <select aria-label="Filter by status" className={inputCls} value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="all">All statuses</option>{STATUS_FILTERS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </select>
-        <select aria-label="Sort" className={inputCls} value={sort} onChange={(e) => setSort(e.target.value)}>
-          <option value="date">Visit date (soonest)</option><option value="created">Newest requests</option>
-        </select>
+        <Select value={status} onValueChange={setStatus}>
+          <SelectTrigger className={inputCls} aria-label="Filter by status"><SelectValue placeholder="All statuses" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All statuses</SelectItem>{STATUS_FILTERS.map((s) => <SelectItem key={s.value} value={s.value}>{s.label}</SelectItem>)}
+          </SelectContent>
+        </Select>
+        <Select value={sort} onValueChange={setSort}>
+          <SelectTrigger className={inputCls} aria-label="Sort"><SelectValue placeholder="Visit date (soonest)" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="date">Visit date (soonest)</SelectItem><SelectItem value="created">Newest requests</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
       <Wrap loading={loading} empty={list.length === 0}>
         <table className="w-full min-w-[900px] text-sm">
@@ -309,9 +316,12 @@ function AnswersTable({ rows, loading }: { rows: Answer[]; loading: boolean }) {
   return (
     <>
       <div className="mt-4 flex flex-wrap items-center gap-3">
-        <select aria-label="Filter by verdict" className={`${inputCls} w-44`} value={verdict} onChange={(e) => setVerdict(e.target.value)}>
-          <option value="all">All verdicts</option><option value="buy">Buy</option><option value="wait">Wait</option><option value="avoid">Avoid</option>
-        </select>
+        <Select value={verdict} onValueChange={setVerdict}>
+          <SelectTrigger className={`${inputCls} w-44`} aria-label="Filter by verdict"><SelectValue placeholder="All verdicts" /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All verdicts</SelectItem><SelectItem value="buy">Buy</SelectItem><SelectItem value="wait">Wait</SelectItem><SelectItem value="avoid">Avoid</SelectItem>
+          </SelectContent>
+        </Select>
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={emailOnly} onChange={(e) => setEmailOnly(e.target.checked)} className="size-4 accent-primary" /> Only with email</label>
       </div>
       <Wrap loading={loading} empty={list.length === 0}>
