@@ -1,6 +1,10 @@
 # Roadmap — Chore Match
 
 ## Done
+- [x] Immediate real example verdict on the landing screen, visible within the first phone screen.
+- [x] Visible selection, save, copy, and retryable error feedback in the match tool.
+- [x] Device-local three-level fresh-check completion reward with tests.
+- [x] Verified the complete flow on desktop and a 390px phone; all 19 tests pass.
 - [x] 5 small fixes from the uploaded brief: Nori A3 status, lime only on the main action, 44px tap targets, visit price/area copy + 12-hour time slots, remove footer "Admin login" + full-width hero button on phones.
 - [x] Verify email links use the configured published Site URL instead of the signup preview origin.
 - [x] Replaced Expense It with Chore Match (landing, Buy/Wait/Avoid tool, robot list)

@@ -7,7 +7,7 @@ import { MatchTool } from "@/components/site/MatchTool";
 import { GiftCards } from "@/components/site/GiftCards";
 import { useBooking } from "@/components/site/BookingDialog";
 import { useAuth } from "@/hooks/use-auth";
-import { builtInRules, familyRobots } from "@/lib/verdict";
+import { builtInRules, familyRobots, getVerdict, priceLine } from "@/lib/verdict";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,6 +24,7 @@ export const Route = createFileRoute("/")({
 });
 
 const family = familyRobots(builtInRules);
+const firstLook = getVerdict({ toys: "blocks", floors: "one", surface: "hard", budget: "up_to_5k" });
 const STATS = [
   { k: String(builtInRules.robots.length), v: "robots tracked" },
   { k: String(family.length), v: "sold to families" },
@@ -65,6 +66,27 @@ function Home() {
                 <CalendarCheck className="size-4" /> Book a Visit
               </button>
             </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.35 }}
+              className="mt-6 max-w-xl rounded-3xl border border-primary/30 bg-card/90 p-4 shadow-card backdrop-blur"
+              aria-label="A real example answer"
+            >
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">A real answer · no form needed</p>
+                <span className="rounded-lg bg-wait px-2.5 py-1 font-display text-sm font-bold uppercase text-verdict-foreground">{firstLook.headline}</span>
+              </div>
+              <p className="mt-3 text-xs text-muted-foreground">Big blocks · one floor · hard floors · up to $5,000</p>
+              {firstLook.availableNow ? (
+                <p className="mt-2 text-sm leading-relaxed">
+                  <b>{firstLook.availableNow.name}</b> ships now at <b>{priceLine(firstLook.availableNow)}</b>, but real-home toy pickup is not proven yet.
+                </p>
+              ) : (
+                <p className="mt-2 text-sm leading-relaxed">{firstLook.reason}</p>
+              )}
+            </motion.div>
           </motion.div>
           <motion.div initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.8, delay: 0.1 }} className="relative">
             <div className="absolute -inset-6 rounded-[2.5rem] bg-primary/10 blur-3xl" aria-hidden />
