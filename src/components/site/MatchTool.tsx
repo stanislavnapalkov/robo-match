@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AnimatePresence, motion } from "framer-motion";
-import { Check, Copy, Loader2, RotateCcw, Sparkles, BellRing, CheckCircle2 } from "lucide-react";
+import { Check, Copy, Loader2, RotateCcw, Sparkles, BellRing } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { supabase } from "@/integrations/supabase/client";
@@ -16,7 +16,6 @@ import {
 import { RobotCard } from "@/components/site/RobotCard";
 import { ExplorerProgress } from "@/components/site/ExplorerProgress";
 import { inputCls } from "@/components/site/Field";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { optionLabel, SERVICE_OPTIONS, BOOKING_STATUSES, fmtDate } from "@/lib/form-options";
 import { isForgottenAnswer } from "@/lib/forgotten-answer";
 import { getExplorerStage, localDay } from "@/lib/explorer-progress";
@@ -236,6 +235,14 @@ export function MatchTool() {
         return;
       }
       setSaved({ withEmail: !!trimmed });
+      toast.success("Your answer is saved", {
+        description: trimmed
+          ? "Your answer and email are stored. We'll only write when your verdict changes."
+          : "Your verdict is stored. Come back any time to see what changed.",
+        position: "bottom-left",
+        duration: 4000,
+      });
+      backToTool();
       setFeedback("Saved. Your honest verdict is ready below.");
       if (user) qc.invalidateQueries({ queryKey: ["my-latest-answer", user.id] });
     } catch {
@@ -275,7 +282,7 @@ export function MatchTool() {
     backToTool();
   }
 
-  // After forgetting, land the reader back on the tool heading.
+  // After saving or forgetting, land the reader back on the tool heading.
   function backToTool() {
     const tool = document.getElementById("match");
     if (!tool) return;
@@ -439,29 +446,6 @@ export function MatchTool() {
         )}
       </AnimatePresence>
 
-      <Dialog open={!!saved} onOpenChange={(open) => { if (!open) setSaved(null); }}>
-        <DialogContent className="border-border bg-popover text-center sm:max-w-sm rounded-3xl">
-          <div className="mx-auto grid size-14 place-items-center rounded-2xl bg-accent text-primary">
-            <CheckCircle2 className="size-7" />
-          </div>
-          <DialogHeader className="text-center sm:text-center">
-            <DialogTitle className="text-xl font-semibold">Your answer is saved</DialogTitle>
-            <DialogDescription>
-              {saved?.withEmail
-                ? "Your answer and email are stored. We'll only write when your verdict changes."
-                : "Your verdict is stored. Come back any time to see what changed."}
-            </DialogDescription>
-          </DialogHeader>
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.97 }}
-            onClick={() => setSaved(null)}
-            className="inline-flex min-h-11 w-full items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground shadow-glow"
-          >
-            Done
-          </motion.button>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

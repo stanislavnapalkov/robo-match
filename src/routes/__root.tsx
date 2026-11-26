@@ -110,7 +110,7 @@ function RootComponent() {
           <SiteFooter />
         </div>
       </BookingProvider>
-      <Toaster position="top-center" theme="dark" richColors closeButton />
+      <Toaster position="top-center" theme="dark" richColors closeButton expand />
     </QueryClientProvider>
   );
 }
