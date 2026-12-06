@@ -1,0 +1,7 @@
+# Security deployment checklist
+
+The 0008 migration disables automatic administrator promotion and removes free-form robot names from public answers. Existing administrators are preserved: verify their identities before deploying. Apply the migration through the project's trusted database migration workflow; a Git commit alone does not change the database.
+
+Public submissions still require a server-side anti-abuse gateway: validate Turnstile server-side, enforce durable rate limits, then revoke direct anonymous inserts only after the gateway is deployed and tested. Configure CAPTCHA for Supabase Auth separately. Require MFA for administrators through database-enforced authorization after enrolling trusted admins. Verify RLS and grants on profiles, user_roles, storage and all application tables in the live database.
+
+Before publishing: configure the environment variables from .env.example in Lovable/Cloudflare; never commit secrets. Run npm ci, npm audit, npx vitest run, npm run build and test login, booking, gift cards, admin authorization and cross-account isolation. Verify response headers on the deployed domain. CSP is intentionally limited to non-breaking directives; the stricter policy is report-only pending browser testing. Enable GitHub secret scanning and push protection in repository settings; scan all Git history locally with Gitleaks. Review any findings and rotate exposed credentials before history cleanup.
